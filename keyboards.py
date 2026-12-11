@@ -40,14 +40,16 @@ def _short(text: str, limit: int = 55) -> str:
 
 
 def search_results_keyboard(
-    movies: list[tuple], series: list[tuple]
+    movies: list[tuple], series: list[tuple], anime: list[tuple] = ()
 ) -> InlineKeyboardMarkup:
-    """Nom bo'yicha qidiruv natijalari: movies=(code, name), series=(id, name)."""
+    """Nom bo'yicha qidiruv natijalari: movies=(code, name), series=(id, name), anime=(id, name)."""
     builder = InlineKeyboardBuilder()
     for code, name in movies:
         builder.button(text=f"🎬 {_short(name)}", callback_data=f"open_movie:{code}")
     for series_id, name in series:
         builder.button(text=f"📺 {_short(name)}", callback_data=f"open_series:{series_id}")
+    for series_id, name in anime:
+        builder.button(text=f"🎌 {_short(name)}", callback_data=f"open_series:{series_id}")
     builder.adjust(1)
     return builder.as_markup()
 
@@ -111,6 +113,16 @@ def serial_admin_keyboard(series: list[tuple]) -> InlineKeyboardMarkup:
     for series_id, code, name in series:
         builder.button(text=f"📺 {name}", callback_data=f"admin_series:{series_id}")
     builder.button(text="➕ Yangi serial", callback_data="admin_new_series")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+def anime_admin_keyboard(anime: list[tuple]) -> InlineKeyboardMarkup:
+    """Admin uchun mavjud animelar + yangi anime tugmasi."""
+    builder = InlineKeyboardBuilder()
+    for series_id, code, name in anime:
+        builder.button(text=f"🎌 {name}", callback_data=f"admin_series:{series_id}")
+    builder.button(text="➕ Yangi anime", callback_data="admin_new_anime")
     builder.adjust(1)
     return builder.as_markup()
 

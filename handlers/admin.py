@@ -1,4 +1,5 @@
 import html
+import re
 import json
 import logging
 from urllib.parse import quote
@@ -20,7 +21,7 @@ from config import ADMIN_IDS, MAX_DOWNLOAD_BYTES, STORAGE_CHANNEL_ID
 from database import db
 from handlers.orders import offer_waiting_orders
 from miniapp import GENRES, WEBAPP_URL, clean_aliases, get_info, next_missing_info, parse_info, set_info, set_poster
-from keyboards import admin_clips_keyboard, serial_admin_keyboard
+from keyboards import admin_clips_keyboard, anime_admin_keyboard, serial_admin_keyboard
 from utils.backup import BackupTooLarge, backup_caption, backup_file
 from utils.parts import parse_parts
 from utils.search import split_aliases
@@ -741,7 +742,9 @@ async def cmd_codes(message: Message):
 
     esc = lambda x: html.escape(str(x or ""), quote=False)
     movies = sum(1 for it in items if it[1] == "movie")
-    head = [f"📋 <b>Kodlar</b> — jami {len(items)} ta (🎬 {movies} kino, 📺 {len(items) - movies} serial)"]
+    animes = sum(1 for it in items if it[1] == "anime")
+    head = [f"📋 <b>Kodlar</b> — jami {len(items)} ta (🎬 {movies} kino, "
+            f"📺 {len(items) - movies - animes} serial, 🎌 {animes} anime)"]
 
     numeric = sorted({int(c) for c, *_ in items if c.isdigit()})
     if numeric:
@@ -757,8 +760,8 @@ async def cmd_codes(message: Message):
 
     lines = []
     for code, kind, name, episodes in items:
-        icon = "📺" if kind == "series" else "🎬"
-        extra = f" ({episodes} qism)" if kind == "series" else ""
+        icon = {"series": "📺", "anime": "🎌"}.get(kind, "🎬")
+        extra = f" ({episodes} qism)" if kind != "movie" else ""
         lines.append(f"<code>{esc(code)}</code> {icon} {esc((name or '')[:60])}{extra}")
 
     # Telegram xabari 4096 belgidan oshmasligi uchun bo'laklarga bo'lamiz
@@ -847,7 +850,8 @@ async def cmd_stats(message: Message):
 
     users_count = await db.users_count()
     movies_count = await db.movies_count()
-    series_count = await db.series_count()
+    series_count = await db.series_count("series")
+    anime_count = await db.series_count("anime")
     clips_count = await db.clips_count()
     pending_orders = await db.pending_orders_count()
 
@@ -856,6 +860,7 @@ async def cmd_stats(message: Message):
         f"👥 Foydalanuvchilar: <b>{users_count}</b>\n"
         f"🎬 Kinolar: <b>{movies_count}</b>\n"
         f"📺 Seriallar: <b>{series_count}</b>\n"
+        f"🎌 Anime: <b>{anime_count}</b>\n"
         f"🎙 Ovozli parchalar: <b>{clips_count}</b>\n"
         f"📨 Kutilayotgan buyurtmalar: <b>{pending_orders}</b>"
     )
@@ -875,7 +880,7 @@ async def cmd_serial(
 
     await state.clear()
 
-    series = await db.all_series()
+    series = await db.all_series("series")
 
     if series:
         await message.answer(
@@ -896,6 +901,97 @@ async def cmd_serial(
 # ============================================================
 # YANGI SERIAL
 # ============================================================
+
+@router.message(Command("anime"))
+async def cmd_anime(message: Message, state: FSMContext):
+    if not is_admin(message.from_user.id):
+        return
+
+    await state.clear()
+    anime = await db.all_series("anime")
+    if anime:
+        text = ("🎌 <b>Anime boshqaruvi</b>\n\n"
+                "Mavjud animelardan birini tanlang yoki yangi anime qo'shing:")
+    else:
+        text = ("🎌 <b>Anime qo'shish</b>\n\n"
+                "Hozircha anime yo'q.\nYangi anime qo'shish tugmasini bosing.\n\n"
+                "Serialga qo'shib yuborilgan animeni o'tkazish: /toanime")
+    await message.answer(text, reply_markup=anime_admin_keyboard(anime))
+
+
+@router.callback_query(F.data == "admin_new_anime")
+async def admin_new_anime(callback: CallbackQuery, state: FSMContext):
+    if not is_admin(callback.from_user.id):
+        await callback.answer("Ruxsat yo'q.", show_alert=True)
+        return
+
+    await state.clear()
+    await state.update_data(series_kind="anime")   # yaratilganda anime bo'limiga tushadi
+    await state.set_state(AdminStates.waiting_series_name)
+    await callback.message.answer("🎌 <b>Yangi anime</b>\n\nAnime nomini kiriting:")
+    await callback.answer()
+
+
+def _chunk_text(head: str, lines: list[str], limit: int = 3800) -> list[str]:
+    """Uzun ro'yxatni Telegram chegarasiga (4096 belgi) sig'adigan xabarlarga bo'ladi."""
+    chunks, current = [], head + "\n\n"
+    for line in lines:
+        if len(current) + len(line) + 1 > limit:
+            chunks.append(current.rstrip())
+            current = ""
+        current += line + "\n"
+    chunks.append(current.rstrip())
+    return chunks
+
+
+async def _move_kind(message: Message, command: CommandObject, kind: str):
+    """/toanime 200 201 — seriallarni animega, /toserial 200 — animeni serialga o'tkazadi."""
+    if not is_admin(message.from_user.id):
+        return
+
+    to_anime = kind == "anime"
+    name_to, icon_to = ("anime", "🎌") if to_anime else ("serial", "📺")
+    cmd = "toanime" if to_anime else "toserial"
+    codes = [c for c in re.split(r"[,\s]+", (command.args or "").strip()) if c]
+
+    if not codes:
+        # Argumentsiz: manba bo'limdagi hamma narsani kodi bilan ko'rsatamiz
+        source = "series" if to_anime else "anime"
+        items = sorted(await db.all_series(source), key=lambda x: _natural_key(x[1]))
+        if not items:
+            await message.answer("📭 O'tkaziladigan hech narsa yo'q.")
+            return
+        esc = lambda x: html.escape(str(x or ""), quote=False)
+        head = (f"{'📺' if to_anime else '🎌'} <b>{'Seriallar' if to_anime else 'Animelar'}</b> — {len(items)} ta\n"
+                f"{icon_to} {name_to.capitalize()}ga o'tkazish: <code>/{cmd} 200 201</code> (kodlarni probel bilan)")
+        lines = [f"<code>{esc(code)}</code> {esc(name)}" for _id, code, name in items]
+        for chunk in _chunk_text(head, lines):
+            await message.answer(chunk)
+        return
+
+    moved, unknown = await db.set_series_kind(codes, kind)
+    esc = lambda x: html.escape(str(x or ""), quote=False)
+    parts = []
+    if moved:
+        parts.append(f"✅ {icon_to} {name_to.capitalize()}ga o'tkazildi ({len(moved)} ta):\n"
+                     + "\n".join(f"• <code>{esc(c)}</code> {esc(n)}" for c, n in moved))
+    if unknown:
+        parts.append("⚠️ Topilmadi yoki serial emas (kino bo'lishi mumkin): "
+                     + ", ".join(f"<code>{esc(c)}</code>" for c in unknown))
+    if moved:
+        parts.append("Mini App'da " + ("«Anime»" if to_anime else "«Seriallar»") + " bo'limida ko'rinadi.")
+    await message.answer("\n\n".join(parts))
+
+
+@router.message(Command("toanime"))
+async def cmd_to_anime(message: Message, command: CommandObject):
+    await _move_kind(message, command, "anime")
+
+
+@router.message(Command("toserial"))
+async def cmd_to_serial(message: Message, command: CommandObject):
+    await _move_kind(message, command, "series")
+
 
 @router.callback_query(F.data == "admin_new_series")
 async def admin_new_series(
@@ -1350,6 +1446,8 @@ async def process_episode_video(
         )
         if data.get("poster_file_id"):
             await set_poster(series_code, data["poster_file_id"])
+        if data.get("series_kind") == "anime":
+            await db.set_series_kind([series_code], "anime")
 
         # Birinchi qismni Storage'ga saqlaymiz
         chat_id, message_id = await save_to_storage(
@@ -1374,13 +1472,15 @@ async def process_episode_video(
             await state.clear()
             return
 
+        is_anime = data.get("series_kind") == "anime"
+        label, icon = ("anime", "🎌") if is_anime else ("serial", "📺")
         await message.answer(
-            "🎉 <b>Yangi serial muvaffaqiyatli yaratildi!</b>\n\n"
-            f"📺 Nomi: <b>{series_name}</b>\n"
+            f"🎉 <b>Yangi {label} muvaffaqiyatli yaratildi!</b>\n\n"
+            f"{icon} Nomi: <b>{series_name}</b>\n"
             f"🔑 Kodi: <code>{series_code}</code>\n"
             f"🎬 Birinchi qism: <b>{episode_number}</b>\n\n"
             "Endi boshqa qismlarni qo'shish uchun:\n"
-            "<code>/serial</code> → serialni tanlang → qism raqami → video"
+            f"<code>/{label}</code> → {label}ni tanlang → qism raqami → video"
         )
         try:
             await offer_waiting_orders(bot, message.chat.id, series_code)

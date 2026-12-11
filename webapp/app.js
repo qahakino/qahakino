@@ -19,7 +19,7 @@ const I18N = {
     search:"Qidiruv", search_ph:"Kino, serial nomi yoki kodi", nf:"Topilmadi", nf_s:"Nomini boshqacha yozing yoki kodni kiriting.",
     fav:"Sevimlilar", fav_empty:"Sevimlilar bo'sh", fav_empty_s:"Kino sahifasidagi «Sevimlilarga» tugmasini bosing.",
     user:"Foydalanuvchi", st_movies:"Kino", st_series:"Serial", st_favs:"Sevimli", recent:"Oxirgi ko'rilganlar", to_bot:"🤖 Botga qaytish", language:"Til",
-    tag_series:"Serial", h:"soat", min:"daq", n_eps:"{n} qism", code_lbl:"Kino kodi", play:"▶ Tomosha qilish", play_ep:"▶ Tomosha qilish · {n}-qism",
+    tag_series:"Serial", tag_anime:"Anime", sec_anime:"Anime", t_anime:"Anime", h:"soat", min:"daq", n_eps:"{n} qism", code_lbl:"Kino kodi", play:"▶ Tomosha qilish", play_ep:"▶ Tomosha qilish · {n}-qism",
     episodes:"Qismlar", fav_on:"♥ Sevimlilarda", fav_off:"♡ Sevimlilarga", share:"Ulashish", no_eps:"Qismlar hali qo'shilmagan",
     sent:"✅ Video botga yuborildi", to_chat:"Chatga o'tish", sub_alert:"Avval kanalga obuna bo'ling, so'ng qayta urinib ko'ring.",
     start_alert:"Avval botga o'tib /start bosing, so'ng qayta urinib ko'ring.", wait:"⏳ Biroz kuting…", fail:"⚠️ Yuborib bo'lmadi, keyinroq urinib ko'ring"},
@@ -32,7 +32,7 @@ const I18N = {
     search:"Поиск", search_ph:"Название фильма, сериала или код", nf:"Не найдено", nf_s:"Попробуйте другое написание или введите код.",
     fav:"Избранное", fav_empty:"В избранном пусто", fav_empty_s:"Нажмите «В избранное» на странице фильма.",
     user:"Пользователь", st_movies:"Фильмы", st_series:"Сериалы", st_favs:"Избранное", recent:"Недавно просмотренные", to_bot:"🤖 Вернуться в бот", language:"Язык",
-    tag_series:"Сериал", h:"ч", min:"мин", n_eps:"{n} сер.", code_lbl:"Код фильма", play:"▶ Смотреть", play_ep:"▶ Смотреть · серия {n}",
+    tag_series:"Сериал", tag_anime:"Аниме", sec_anime:"Аниме", t_anime:"Аниме", h:"ч", min:"мин", n_eps:"{n} сер.", code_lbl:"Код фильма", play:"▶ Смотреть", play_ep:"▶ Смотреть · серия {n}",
     episodes:"Серии", fav_on:"♥ В избранном", fav_off:"♡ В избранное", share:"Поделиться", no_eps:"Серии ещё не добавлены",
     sent:"✅ Видео отправлено в бот", to_chat:"Перейти в чат", sub_alert:"Сначала подпишитесь на канал, затем попробуйте снова.",
     start_alert:"Сначала откройте бота и нажмите /start, затем попробуйте снова.", wait:"⏳ Подождите немного…", fail:"⚠️ Не удалось отправить, попробуйте позже"},
@@ -45,14 +45,14 @@ const I18N = {
     search:"Search", search_ph:"Movie or series title, or code", nf:"Not found", nf_s:"Try a different spelling or enter the code.",
     fav:"Saved", fav_empty:"Nothing saved yet", fav_empty_s:"Tap “Save” on a movie page.",
     user:"User", st_movies:"Movies", st_series:"Series", st_favs:"Saved", recent:"Recently watched", to_bot:"🤖 Back to the bot", language:"Language",
-    tag_series:"Series", h:"h", min:"min", n_eps:"{n} eps", code_lbl:"Movie code", play:"▶ Watch", play_ep:"▶ Watch · episode {n}",
+    tag_series:"Series", tag_anime:"Anime", sec_anime:"Anime", t_anime:"Anime", h:"h", min:"min", n_eps:"{n} eps", code_lbl:"Movie code", play:"▶ Watch", play_ep:"▶ Watch · episode {n}",
     episodes:"Episodes", fav_on:"♥ Saved", fav_off:"♡ Save", share:"Share", no_eps:"No episodes yet",
     sent:"✅ Video sent to the bot", to_chat:"Open chat", sub_alert:"Please subscribe to the channel first, then try again.",
     start_alert:"Please open the bot and press /start first, then try again.", wait:"⏳ Please wait a moment…", fail:"⚠️ Couldn't send, please try later"},
 };
 const GN = {
-  ru: {Jangari:"Боевик", Komediya:"Комедия", Drama:"Драма", Fantastika:"Фантастика", Triller:"Триллер", Sarguzasht:"Приключения", "Qo'rqinchli":"Ужасы", Romantika:"Мелодрама", Multfilm:"Мультфильм", Boshqa:"Другое"},
-  en: {Jangari:"Action", Komediya:"Comedy", Drama:"Drama", Fantastika:"Sci-Fi", Triller:"Thriller", Sarguzasht:"Adventure", "Qo'rqinchli":"Horror", Romantika:"Romance", Multfilm:"Animation", Boshqa:"Other"},
+  ru: {Jangari:"Боевик", Komediya:"Комедия", Drama:"Драма", Fantastika:"Фантастика", Triller:"Триллер", Sarguzasht:"Приключения", "Qo'rqinchli":"Ужасы", Romantika:"Мелодрама", Multfilm:"Мультфильм", Boshqa:"Другое", Ekshen:"Экшен", Falokat:"Катастрофа", Survival:"Выживание", "Post-apokalipsis":"Постапокалипсис"},
+  en: {Jangari:"Combat", Komediya:"Comedy", Drama:"Drama", Fantastika:"Sci-Fi", Triller:"Thriller", Sarguzasht:"Adventure", "Qo'rqinchli":"Horror", Romantika:"Romance", Multfilm:"Animation", Boshqa:"Other", Ekshen:"Action", Falokat:"Disaster", Survival:"Survival", "Post-apokalipsis":"Post-apocalyptic"},
 };
 const LANGS = {uz: "🇺🇿 O'zbekcha", ru: "🇷🇺 Русский", en: "🇬🇧 English"};
 let LANG = "uz";
@@ -96,8 +96,8 @@ function fitPoster(img) {
   }
 }
 const EYE = '<svg class="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const card = m => `<a class="card" href="#/item/${encodeURIComponent(m.code)}"><div class="poster" style="--h:${hue(m.name)}"><span class="ph">${esc(m.name)}</span>${pimg(m)}${m.kind === "series" ? `<i class="tag">${esc(T("tag_series"))}</i>` : ""}${m.views ? `<span class="vw">${EYE}${m.views}</span>` : ""}${m.miss ? '<i class="mi" title="Ma\'lumot yetishmaydi">📝</i>' : ""}</div><div class="t">${esc(m.name)}</div>${m.year ? `<div class="s">${m.year}</div>` : ""}</a>`;
-const GI = {Jangari:"💥",Komediya:"😂",Drama:"🎭",Fantastika:"🚀",Triller:"🔪",Sarguzasht:"🧭","Qo'rqinchli":"👻",Romantika:"💘",Multfilm:"🧸"};
+const card = m => `<a class="card" href="#/item/${encodeURIComponent(m.code)}"><div class="poster" style="--h:${hue(m.name)}"><span class="ph">${esc(m.name)}</span>${pimg(m)}${m.kind !== "movie" ? `<i class="tag">${esc(T(m.kind === "anime" ? "tag_anime" : "tag_series"))}</i>` : ""}${m.views ? `<span class="vw">${EYE}${m.views}</span>` : ""}${m.miss ? '<i class="mi" title="Ma\'lumot yetishmaydi">📝</i>' : ""}</div><div class="t">${esc(m.name)}</div>${m.year ? `<div class="s">${m.year}</div>` : ""}</a>`;
+const GI = {Jangari:"💥",Komediya:"😂",Drama:"🎭",Fantastika:"🚀",Triller:"🔪",Sarguzasht:"🧭","Qo'rqinchli":"👻",Romantika:"💘",Multfilm:"🧸",Ekshen:"💣",Falokat:"🌪️",Survival:"🏕️","Post-apokalipsis":"☢️"};
 const row = (title, items, link) => items.length ? `<div class="sec"><h2>${title}</h2>${link ? `<a href="${link}">${esc(T("all"))}</a>` : ""}</div><div class="row">${items.map(card).join("")}</div>` : "";
 
 // ---------- sahifalar ----------
@@ -108,7 +108,7 @@ async function home() {
     (top ? `<a class="hero" style="--h:${hue(top.name)}" href="#/item/${encodeURIComponent(top.code)}">${pimg(top)}<div class="hin"><span class="pill">${esc(T("pill"))}</span><h3>${esc(top.name)}</h3><div class="meta">${esc([top.year, top.genres.map(gname).join(", ")].filter(Boolean).join(", "))}</div><span class="btn sm">${esc(T("details"))}</span></div></a>` : "") +
     `<button class="rnd" id="rnd"><b>${esc(T("rnd_t"))}</b><span>${esc(T("rnd_s"))}</span></button>` +
     (ME.is_admin && ME.missing ? `<a class="rnd" href="#/catalog?missing=1" style="margin-top:10px"><b>📝 ${ME.missing} ta kinoda ma'lumot yetishmaydi</b><span>Izoh, janr, poster qo'shish →</span></a>` : "") +
-    row(T("sec_new"), d.latest, "#/catalog?sort=new&type=movie") + row(T("sec_pop"), d.popular, "#/catalog?sort=popular") + row(T("sec_series"), d.series, "#/catalog?type=series") +
+    row(T("sec_new"), d.latest, "#/catalog?sort=new&type=movie") + row(T("sec_pop"), d.popular, "#/catalog?sort=popular") + row(T("sec_series"), d.series, "#/catalog?type=series") + row(T("sec_anime"), d.anime || [], "#/catalog?type=anime") +
     `<div class="sec"><h2>${esc(T("sec_genres"))}</h2></div><div class="chips" style="margin-top:0">${ME.genres.map(g => `<a class="chip" href="#/catalog?genre=${encodeURIComponent(g)}"><i>${GI[g] || "🎞"}</i>${esc(gname(g))}</a>`).join("")}</div>`;
   document.getElementById("rnd").onclick = async () => { const r = await api("/random"); if (r.code) location.hash = "#/item/" + encodeURIComponent(r.code); };
 }
@@ -131,7 +131,7 @@ async function catalog(_, p) {
   const first = await api("/catalog?" + qs(0));
   const years = first.years || [];
   view.innerHTML = `<h1>${esc(T("catalog"))}</h1>
-    ${seg([["all", T("t_all")], ["movie", T("t_movies")], ["series", T("t_series")]], f.type, "type")}
+    ${seg([["all", T("t_all")], ["movie", T("t_movies")], ["series", T("t_series")], ["anime", T("t_anime")]], f.type, "type")}
     ${chips([["", T("g_all")], ...ME.genres.map(g => [g, gname(g)])], f.genre, "genre")}
     ${years.length || ME.is_admin ? `<div class="fl">${ME.is_admin ? `<a class="chip${f.missing ? " act" : ""}" href="${link({missing: f.missing ? "" : "1"})}">📝 Ma'lumotsiz · ${ME.missing || 0}</a>` : ""}${[["", T("y_all")], ...years.map(y => [String(y), String(y)])].map(([v, l]) => `<a class="chip${v === f.year ? " act" : ""}" href="${link({year: v})}">${esc(l)}</a>`).join("")}</div>` : ""}
     ${seg([["new", T("s_new")], ["popular", T("s_pop")], ["name", T("s_name")]], f.sort, "sort")}
@@ -207,13 +207,13 @@ async function profile() {
 
 async function item(code, params) {
   const m = await api("/item/" + encodeURIComponent(code));
-  const next = m.kind === "series" && m.episodes.length ? (m.episodes.find(n => n > (m.last_episode || 0)) || m.episodes[0]) : null;
+  const next = m.kind !== "movie" && m.episodes.length ? (m.episodes.find(n => n > (m.last_episode || 0)) || m.episodes[0]) : null;
   const playTxt = n => n ? T("play_ep", {n}) : T("play");
   const eps = m.episodes.length ? `<div class="sec"><h2>${esc(T("episodes"))}</h2></div><div class="eps">${m.episodes.map(n => `<button data-ep="${n}" class="${n === next ? "on" : n <= (m.last_episode || 0) ? "seen" : ""}">${n}</button>`).join("")}</div>` : "";
   view.innerHTML = `<div class="ibg" style="--h:${hue(m.name)}">${pimg(m)}</div>
     <div class="big" style="--h:${hue(m.name)}"><span>${esc(m.name[0] || "🎬")}</span>${pimg(m)}</div>
     <h1 class="ttl">${esc(m.name)}</h1>
-    <div class="facts">${[m.year, m.duration && fmtDur(m.duration), m.kind === "series" && T("n_eps", {n: m.episodes.length})].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}<span class="vw">${EYE}${m.views}</span></div>
+    <div class="facts">${[m.year, m.duration && fmtDur(m.duration), m.kind !== "movie" && T("n_eps", {n: m.episodes.length})].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}<span class="vw">${EYE}${m.views}</span></div>
     ${m.genres.length ? `<div class="chips" style="justify-content:center">${m.genres.map(g => `<span class="chip">${esc(gname(g))}</span>`).join("")}</div>` : ""}
     <div class="ticket"><span>${esc(T("code_lbl"))}</span><b>${esc(m.code)}</b></div>
     ${m.description ? `<p class="desc">${esc(m.description)}</p>` : ""}
@@ -256,13 +256,14 @@ const adminBar = m => {
 function closeSheet() { document.getElementById("sheet")?.remove(); document.body.style.overflow = ""; }
 function openSheet(m) {
   closeSheet();
-  let genres = new Set(m.genres);
+  let genres = new Set(m.genres), kind = m.kind;
   const sh = document.createElement("div"); sh.className = "sheet"; sh.id = "sheet";
   sh.innerHTML = `<div class="pane">
     <div class="ph-row"><h3>${esc(m.name)}</h3><button class="x" id="sh-x" aria-label="Yopish">✕</button></div>
     <label class="up"><span class="thumb" style="--h:${hue(m.name)}" id="sh-thumb">${pimg(m)}</span><span><b>Poster</b><br><small>Rasm tanlash →</small></span><input type="file" accept="image/*" id="sh-poster" hidden></label>
     <div class="g2"><input id="a-year" type="number" inputmode="numeric" placeholder="Yil" value="${m.year || ""}">${m.kind === "movie" ? `<input id="a-dur" type="text" inputmode="text" autocomplete="off" placeholder="Davomiyligi: 1:45 yoki 105" value="${durInput(m.duration)}">` : '<input id="a-dur" type="hidden">'}</div>
     ${m.kind === "movie" ? '<div class="cnt" id="dur-hint" style="text-align:left"></div>' : ""}
+    ${m.kind !== "movie" ? `<div class="lbl">Turi</div><div class="seg" style="margin:6px 0 0"><a data-k="series" class="${m.kind === "series" ? "on" : ""}">📺 Serial</a><a data-k="anime" class="${m.kind === "anime" ? "on" : ""}">🎌 Anime</a></div>` : ""}
     <div class="lbl">Boshqa nomlari (ruscha, inglizcha, asl nom — qidiruv uchun)</div>
     <input id="a-alias" type="text" autocomplete="off" placeholder="Masalan: Интерстеллар, Interstellar" value="${esc(m.aliases || "")}">
     <div class="lbl">Janrlar</div>
@@ -285,6 +286,8 @@ function openSheet(m) {
   if (dur && hint) { dur.oninput = showDur; showDur(); }
   sh.onclick = e => {
     if (e.target === sh || e.target.id === "sh-x") return closeSheet();
+    const k = e.target.closest("[data-k]");
+    if (k) { kind = k.dataset.k; sh.querySelectorAll("[data-k]").forEach(a => a.classList.toggle("on", a === k)); return; }
     const g = e.target.closest("[data-g]");
     if (g) { genres.has(g.dataset.g) ? genres.delete(g.dataset.g) : genres.add(g.dataset.g); g.classList.toggle("act"); }
   };
@@ -301,7 +304,7 @@ function openSheet(m) {
     if (dur && dur.value.trim() && !parseDur(dur.value)) { toast("⚠️ Davomiylik tushunarsiz: 1:45 yoki 105 deb yozing"); return; }
     try {
       await api("/admin/item/" + encodeURIComponent(m.code), {method: "PUT", body: JSON.stringify({
-        year: $v("a-year"), duration: $v("a-dur"), description: desc.value, aliases: $v("a-alias"), genres: [...genres]})});
+        year: $v("a-year"), duration: $v("a-dur"), description: desc.value, aliases: $v("a-alias"), genres: [...genres], kind: m.kind !== "movie" ? kind : undefined})});
       ME = await api("/me");               // "ma'lumotsiz" soni yangilanadi
       closeSheet(); toast("✅ Saqlandi");
       if (next && m.next_missing) location.hash = "#/item/" + encodeURIComponent(m.next_missing) + "?edit=1";

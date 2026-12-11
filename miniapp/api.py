@@ -24,8 +24,8 @@ from i18n import LANGS, get_lang, set_lang
 from utils.search import item_matches, split_aliases
 from utils.subscription import get_unsubscribed_channels
 
-GENRES = ["Jangari", "Komediya", "Drama", "Fantastika", "Triller",
-          "Sarguzasht", "Qo'rqinchli", "Romantika", "Multfilm", "Boshqa"]
+GENRES = ["Jangari", "Ekshen", "Komediya", "Drama", "Fantastika", "Triller", "Sarguzasht",
+          "Qo'rqinchli", "Romantika", "Multfilm", "Falokat", "Survival", "Post-apokalipsis", "Boshqa"]
 WEBAPP_DIR = Path(__file__).resolve().parent.parent / "webapp"
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://qahakino-production.up.railway.app/app/")
 
@@ -35,7 +35,7 @@ SELECT code, name, 'movie' AS kind, release_year AS year, genres, views,
        added_at AS created, description, duration_min AS duration, poster_file_id, aliases
 FROM movies WHERE is_active = 1
 UNION ALL
-SELECT code, name, 'series', release_year, genres, views,
+SELECT code, name, CASE WHEN kind = 'anime' THEN 'anime' ELSE 'series' END, release_year, genres, views,
        created_at, description, NULL, poster_file_id, aliases
 FROM series WHERE is_active = 1
 """
@@ -104,7 +104,12 @@ async def set_poster(code: str, file_id: str):
 
 
 _ALIASES = {
-    "боевик": "Jangari", "action": "Jangari", "комедия": "Komediya", "comedy": "Komediya",
+    "боевик": "Jangari", "action": "Ekshen", "экшен": "Ekshen", "экшн": "Ekshen",
+    "катастрофа": "Falokat", "фильм-катастрофа": "Falokat", "disaster": "Falokat", "falokat": "Falokat",
+    "выживание": "Survival", "survival": "Survival",
+    "постапокалипсис": "Post-apokalipsis", "post-apocalypse": "Post-apokalipsis",
+    "post-apocalyptic": "Post-apokalipsis", "postapokalipsis": "Post-apokalipsis",
+    "post apokalipsis": "Post-apokalipsis", "apokalipsis": "Post-apokalipsis", "комедия": "Komediya", "comedy": "Komediya",
     "драма": "Drama", "фантастика": "Fantastika", "sci-fi": "Fantastika", "scifi": "Fantastika",
     "триллер": "Triller", "thriller": "Triller", "приключения": "Sarguzasht", "adventure": "Sarguzasht",
     "ужасы": "Qo'rqinchli", "horror": "Qo'rqinchli", "мелодрама": "Romantika", "romance": "Romantika",
@@ -325,15 +330,16 @@ async def home(request):
     latest = await fetch(CARD + " WHERE kind='movie' ORDER BY created DESC LIMIT 10")
     popular = await fetch(CARD + " ORDER BY views DESC, created DESC LIMIT 10")
     series = await fetch(CARD + " WHERE kind='series' ORDER BY created DESC LIMIT 10")
+    anime = await fetch(CARD + " WHERE kind='anime' ORDER BY created DESC LIMIT 10")
     return ok({"latest": [card(r) for r in latest], "popular": [card(r) for r in popular],
-               "series": [card(r) for r in series]})
+               "series": [card(r) for r in series], "anime": [card(r) for r in anime]})
 
 
 async def catalog(request):
     q = request.query
     uid = request["user"]["id"]
     where, args = [], []
-    if q.get("type") in ("movie", "series"):
+    if q.get("type") in ("movie", "series", "anime"):
         where.append("kind=?"); args.append(q["type"])
     if q.get("genre"):
         where.append("(',' || IFNULL(genres,'') || ',') LIKE ?"); args.append(f"%,{q['genre']},%")
@@ -377,7 +383,7 @@ async def item(request):
     out = card(r) | {"description": r["description"] or "", "duration": r["duration"]}
     out["fav"] = bool(await fetch("SELECT 1 FROM favorites WHERE user_id=? AND code=?", (uid, code)))
     out["episodes"], out["last_episode"] = [], None
-    if r["kind"] == "series":
+    if r["kind"] != "movie":   # serial va anime — qismlar bilan
         eps = await fetch("""SELECT episode_number n FROM episodes
             WHERE series_id=(SELECT id FROM series WHERE code=?) ORDER BY episode_number""", (code,))
         out["episodes"] = [e["n"] for e in eps]
@@ -480,6 +486,8 @@ async def admin_edit(request):
         names = "\n".join(clean_aliases(b.get("aliases"))) or None
         await execute("UPDATE movies SET aliases=? WHERE code=?", (names, code))
         await execute("UPDATE series SET aliases=? WHERE code=?", (names, code))
+    if b.get("kind") in ("series", "anime"):   # serialni animega (yoki aksincha) o'tkazish
+        await execute("UPDATE series SET kind=? WHERE code=?", (b["kind"], code))
     db.invalidate()
     return ok({"saved": True})
 

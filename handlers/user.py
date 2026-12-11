@@ -303,8 +303,12 @@ async def handle_name_search(message: Message, bot: Bot):
         (key, name) for kind, key, name, aliases in index
         if kind == "series" and item_matches(query, name or "", aliases)
     ]
+    anime = [
+        (key, name) for kind, key, name, aliases in index
+        if kind == "anime" and item_matches(query, name or "", aliases)
+    ]
 
-    total = len(movies) + len(series)
+    total = len(movies) + len(series) + len(anime)
 
     if total == 0:
         await message.answer(t(lang, "name_nf"))
@@ -317,13 +321,14 @@ async def handle_name_search(message: Message, bot: Bot):
             if movie:
                 await send_movie(bot, message.chat.id, movie)
         else:
-            found = await db.get_series(series[0][0])
+            found = await db.get_series((series or anime)[0][0])
             if found:
                 await send_series_poster(bot, message.chat.id, found)
         return
 
     shown_movies = movies[:MAX_SEARCH_RESULTS]
     shown_series = series[: MAX_SEARCH_RESULTS - len(shown_movies)]
+    shown_anime = anime[: MAX_SEARCH_RESULTS - len(shown_movies) - len(shown_series)]
 
     text = t(lang, "found_n", n=total)
     if total > MAX_SEARCH_RESULTS:
@@ -331,7 +336,7 @@ async def handle_name_search(message: Message, bot: Bot):
 
     await message.answer(
         text,
-        reply_markup=search_results_keyboard(shown_movies, shown_series),
+        reply_markup=search_results_keyboard(shown_movies, shown_series, shown_anime),
     )
 
 

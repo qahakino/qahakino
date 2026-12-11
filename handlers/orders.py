@@ -100,12 +100,14 @@ async def order_title(message: Message, bot: Bot, state: FSMContext):
     index = await db.search_index()
     movies = [(k, n) for kind, k, n, al in index if kind == "movie" and item_matches(title, n or "", al)]
     series = [(k, n) for kind, k, n, al in index if kind == "series" and item_matches(title, n or "", al)]
+    anime = [(k, n) for kind, k, n, al in index if kind == "anime" and item_matches(title, n or "", al)]
     await state.update_data(order_title=title)
 
-    if movies or series:
+    if movies or series or anime:
         shown_movies = movies[:MAX_SEARCH_RESULTS]
         shown_series = series[: MAX_SEARCH_RESULTS - len(shown_movies)]
-        keyboard = search_results_keyboard(shown_movies, shown_series)
+        shown_anime = anime[: MAX_SEARCH_RESULTS - len(shown_movies) - len(shown_series)]
+        keyboard = search_results_keyboard(shown_movies, shown_series, shown_anime)
         keyboard.inline_keyboard.append(
             [InlineKeyboardButton(text=t(lang, "order_anyway_btn"), callback_data="order_anyway")]
         )

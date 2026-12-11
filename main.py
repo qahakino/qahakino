@@ -213,6 +213,14 @@ async def main():
                     description="Serial qo‘shish"
                 ),
                 BotCommand(
+                    command="anime",
+                    description="Anime qo‘shish"
+                ),
+                BotCommand(
+                    command="toanime",
+                    description="Serialni animega o‘tkazish"
+                ),
+                BotCommand(
                     command="clip",
                     description="Ovozli parcha qo‘shish"
                 ),

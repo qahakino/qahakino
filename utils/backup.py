@@ -61,7 +61,8 @@ async def backup_caption(path: Path, title: str = "💾 <b>Baza nusxasi</b>") ->
         f"{title}\n\n"
         f"👥 Foydalanuvchilar: <b>{await db.users_count()}</b>\n"
         f"🎬 Kinolar: <b>{await db.movies_count()}</b>\n"
-        f"📺 Seriallar: <b>{await db.series_count()}</b>\n"
+        f"📺 Seriallar: <b>{await db.series_count('series')}</b>\n"
+        f"🎌 Anime: <b>{await db.series_count('anime')}</b>\n"
         f"📦 Hajmi: <b>{path.stat().st_size / (1024 * 1024):.2f} MB</b>\n\n"
         "⚠️ Faylda foydalanuvchi ma'lumotlari bor — begonalarga bermang."
     )

@@ -108,6 +108,11 @@ class Database:
             clip_columns = {row[1] for row in await cur.fetchall()}
             if "bg_file_id" not in clip_columns:
                 await conn.execute("ALTER TABLE clips ADD COLUMN bg_file_id TEXT")
+            cur = await conn.execute("PRAGMA table_info(series)")
+            series_columns = {row[1] for row in await cur.fetchall()}
+            if "kind" not in series_columns:   # 'series' yoki 'anime'
+                await conn.execute("ALTER TABLE series ADD COLUMN kind TEXT DEFAULT 'series'")
+
             if "parts" not in clip_columns:
                 await conn.execute("ALTER TABLE clips ADD COLUMN parts TEXT")
 
@@ -321,18 +326,46 @@ class Database:
             )
             return await cur.fetchone()
 
-    async def all_series(self):
-        if "series" not in self._cache:
+    @staticmethod
+    def _kind_where(kind: str | None) -> str:
+        if kind == "anime":
+            return "WHERE kind = 'anime'"
+        if kind == "series":
+            return "WHERE IFNULL(kind, 'series') != 'anime'"
+        return ""
+
+    async def all_series(self, kind: str | None = None):
+        """Seriallar (kind=None — hammasi, 'series' — faqat seriallar, 'anime' — faqat anime)."""
+        key = f"series:{kind}"
+        if key not in self._cache:
             async with self.conn() as conn:
                 cur = await conn.execute(
-                    "SELECT id, code, name FROM series ORDER BY name COLLATE NOCASE"
+                    f"SELECT id, code, name FROM series {self._kind_where(kind)} "
+                    "ORDER BY name COLLATE NOCASE"
                 )
-                self._cache["series"] = await cur.fetchall()
-        return self._cache["series"]
+                self._cache[key] = await cur.fetchall()
+        return self._cache[key]
 
-    async def series_count(self) -> int:
+    async def set_series_kind(self, codes: list[str], kind: str):
+        """Seriallarni animega (yoki animeni serialga) o'tkazadi.
+        Qaytaradi: ([(kod, nomi), ...] o'tkazilganlar, [kod, ...] topilmaganlar)."""
+        moved, unknown = [], []
         async with self.conn() as conn:
-            cur = await conn.execute("SELECT COUNT(*) FROM series")
+            for code in codes:
+                cur = await conn.execute("SELECT name FROM series WHERE code = ?", (code,))
+                row = await cur.fetchone()
+                if not row:
+                    unknown.append(code)
+                    continue
+                await conn.execute("UPDATE series SET kind = ? WHERE code = ?", (kind, code))
+                moved.append((code, row[0]))
+            await conn.commit()
+        self._cache.clear()
+        return moved, unknown
+
+    async def series_count(self, kind: str | None = None) -> int:
+        async with self.conn() as conn:
+            cur = await conn.execute(f"SELECT COUNT(*) FROM series {self._kind_where(kind)}")
             row = await cur.fetchone()
             return row[0] if row else 0
 
@@ -405,14 +438,16 @@ class Database:
                         "SELECT 'movie', code, name, aliases FROM movies ORDER BY name COLLATE NOCASE")
                     movies = await cur.fetchall()
                     cur = await conn.execute(
-                        "SELECT 'series', id, name, aliases FROM series ORDER BY name COLLATE NOCASE")
+                        "SELECT CASE WHEN kind = 'anime' THEN 'anime' ELSE 'series' END, id, name, aliases "
+                        "FROM series ORDER BY name COLLATE NOCASE")
                     series = await cur.fetchall()
                 except Exception:   # aliases ustuni hali yaratilmagan bo'lsa
                     cur = await conn.execute(
                         "SELECT 'movie', code, name, '' FROM movies ORDER BY name COLLATE NOCASE")
                     movies = await cur.fetchall()
                     cur = await conn.execute(
-                        "SELECT 'series', id, name, '' FROM series ORDER BY name COLLATE NOCASE")
+                        "SELECT CASE WHEN kind = 'anime' THEN 'anime' ELSE 'series' END, id, name, '' "
+                        "FROM series ORDER BY name COLLATE NOCASE")
                     series = await cur.fetchall()
             self._cache["index"] = movies + series
         return self._cache["index"]
@@ -426,11 +461,13 @@ class Database:
             cur = await conn.execute("SELECT code, name FROM movies")
             movies = await cur.fetchall()
             cur = await conn.execute(
-                "SELECT s.code, s.name, (SELECT COUNT(*) FROM episodes e WHERE e.series_id = s.id) "
+                "SELECT s.code, s.name, (SELECT COUNT(*) FROM episodes e WHERE e.series_id = s.id), s.kind "
                 "FROM series s"
             )
             series = await cur.fetchall()
-        return [(c, "movie", n, 0) for c, n in movies] + [(c, "series", n, k) for c, n, k in series]
+        return [(c, "movie", n, 0) for c, n in movies] + [
+            (c, "anime" if kind == "anime" else "series", n, k) for c, n, k, kind in series
+        ]
 
     # ---------- buyurtmalar ----------
 
